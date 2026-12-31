@@ -1,0 +1,100 @@
+name: Badlo
+options:
+  bundleIdPrefix: com.sazen
+  deploymentTarget: { iOS: "26.0" }
+settings:
+  base:
+    DEVELOPMENT_TEAM: 57F97C6YKT
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    ASSETCATALOG_COMPILER_OPTIMIZATION: space
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+targets:
+  Badlo:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - target: BadloKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sazen.bolkar
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Badlo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: LaunchBlue, UIImageName: LaunchMark, UIImageRespectsSafeAreaInsets: false }
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: App/Badlo.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.sazen.bolkar]
+  BadloKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sazen.bolkar.keyboard
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Badlo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/BadloKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.sazen.bolkar]
+  BadloTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Unit]
+    dependencies:
+      - target: Badlo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sazen.bolkar.tests
+        GENERATE_INFOPLIST_FILE: YES
+  BadloUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Badlo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sazen.bolkar.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Badlo:
+    build:
+      targets: { Badlo: all }
+    test:
+      targets: [BadloTests, BadloUITests]
+      preferredScreenCaptureFormat: screenRecording
+      deleteScreenshotsWhenEachTestSucceeds: false
