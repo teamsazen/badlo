@@ -3,7 +3,8 @@ import SwiftUI
 struct HomeView: View {
     var isShown: Bool
     @Environment(\.scenePhase) private var scenePhase
-    @State private var hasKey = HomeView.keyExists
+    @State private var chosen = AIModel.chosen
+    @State private var keys = Set(Provider.allCases.filter { APIKey.load($0) != nil })
     @State private var keyboardWorks = AppGroup.keyboardWorks
 
     var body: some View {
@@ -11,16 +12,16 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header.modifier(Rise(isShown: isShown, order: 0))
                 SwapDemo(isRunning: isShown).modifier(Rise(isShown: isShown, order: 1)).padding(.vertical, 20)
-                Group {
-                    if hasKey { TryCard() } else { KeyCard { hasKey = true } }
+                if hasKey {
+                    TryCard().modifier(Rise(isShown: isShown, order: 2))
+                } else {
+                    ModelCard(chosen: $chosen, keys: $keys).modifier(Rise(isShown: isShown, order: 2))
                 }
-                .modifier(Rise(isShown: isShown, order: 2))
                 KeyboardCard(works: keyboardWorks).modifier(Rise(isShown: isShown, order: 3))
-                PrivacyCard(hasKey: hasKey) {
-                    ClaudeKey.delete()
-                    hasKey = false
+                if hasKey {
+                    ModelCard(chosen: $chosen, keys: $keys).modifier(Rise(isShown: isShown, order: 4))
                 }
-                .modifier(Rise(isShown: isShown, order: 4))
+                PrivacyCard().modifier(Rise(isShown: isShown, order: 5))
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -30,6 +31,7 @@ struct HomeView: View {
         .foregroundStyle(Tone.text)
         .background(Tone.ink)
         .onChange(of: scenePhase) { keyboardWorks = AppGroup.keyboardWorks }
+        .onChange(of: chosen) { AIModel.chosen = chosen }
     }
 
     private var header: some View {
@@ -42,13 +44,7 @@ struct HomeView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private static var keyExists: Bool {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--without-key") { return false }
-        if AppGroup.isDemo { return true }
-        #endif
-        return ClaudeKey.load() != nil
-    }
+    private var hasKey: Bool { keys.contains(chosen.provider) }
 }
 
 /// Parts of the first screen lift into place one after the other.

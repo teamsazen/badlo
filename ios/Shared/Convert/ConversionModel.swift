@@ -29,8 +29,9 @@ final class ConversionModel {
             return "Hey, can't make it tomorrow.\nLet's meet the day after."
         }
         #endif
-        guard let key = ClaudeKey.load() else { throw ConversionError.noKey }
-        return try await ClaudeClient(key: key).english(from: message)
+        let model = AIModel.chosen
+        guard let key = APIKey.load(model.provider) else { throw ConversionError.noKey }
+        return try await AIClient(model: model, key: key).english(from: message)
     }
     @ObservationIgnored private var task: Task<Void, Never>?
     private var current: Int?

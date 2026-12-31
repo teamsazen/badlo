@@ -41,6 +41,39 @@ final class ScreensTests: XCTestCase {
         snap("01-no-key")
     }
 
+    func testChoosesModelAndCompany() {
+        let app = launch("--demo")
+        XCTAssert(app.buttons["convert"].waitForExistence(timeout: 5))
+        sleep(1)
+        app.swipeUp()
+        let opus = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Opus'")).firstMatch
+        opus.tap()
+        XCTAssert(waitUntil(2) { opus.isSelected })
+        snap("40-claude")
+        app.buttons["OpenAI"].tap()
+        let field = app.secureTextFields.firstMatch
+        XCTAssert(field.waitForExistence(timeout: 3))
+        snap("41-openai-key")
+        field.tap()
+        field.typeText("sk-ant-wrong")
+        app.buttons["Save Key"].tap()
+        XCTAssert(app.staticTexts["This doesn't look like a key for OpenAI."].waitForExistence(timeout: 3))
+        snap("42-wrong-key")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 14) + "sk-demo")
+        app.buttons["Save Key"].tap()
+        let sol = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'GPT-6.2'")).firstMatch
+        XCTAssert(sol.waitForExistence(timeout: 3) && sol.isSelected)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'GPT-6.1'")).firstMatch.tap()
+        sleep(1)
+        snap("43-openai")
+        app.buttons["Remove OpenAI Key"].tap()
+        app.buttons["Remove Key"].firstMatch.tap()
+        XCTAssert(field.waitForExistence(timeout: 3))
+        XCTAssert(app.buttons["convert"].exists, "Falls back to Claude")
+        snap("44-removed")
+    }
+
     func testLightAndDark() {
         let device = XCUIDevice.shared, before = device.appearance
         defer { device.appearance = before }

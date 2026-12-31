@@ -13,7 +13,7 @@ struct KeyboardCard: View {
             } else {
                 step(1, "Open Settings, then Keyboards")
                 step(2, "Turn on Badlo")
-                step(3, "Turn on Allow Full Access, so it can reach Claude")
+                step(3, "Turn on Allow Full Access, so it can reach the internet")
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
