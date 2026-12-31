@@ -143,9 +143,11 @@ struct ConversionTests {
     }
 
     @Test func emptyFieldSendsNothing() async {
-        let (model, finished) = await open(FakeField("")) { _ in Issue.record("must not send"); return "" }
+        let field = FakeField("")
+        let (model, finished) = await open(field) { _ in Issue.record("must not send"); return "" }
         #expect(model.phase == .idle)
         #expect(!finished)
+        #expect(field.string.isEmpty)
     }
 
     @Test func readsClaudeReplies() throws {

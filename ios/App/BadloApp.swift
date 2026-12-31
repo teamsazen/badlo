@@ -12,7 +12,7 @@ struct BadloApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().preferredColorScheme(.dark).tint(Tone.blue)
+            RootView().tint(Tone.blue)
         }
     }
 }

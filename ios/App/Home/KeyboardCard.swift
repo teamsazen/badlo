@@ -24,7 +24,7 @@ struct KeyboardCard: View {
 
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(number, format: .number).fontWeight(.semibold).foregroundStyle(Tone.blue).monospacedDigit()
+            Text(number, format: .number).fontWeight(.semibold).foregroundStyle(Tone.sky).monospacedDigit()
             Text(text)
         }
         .accessibilityElement(children: .combine)

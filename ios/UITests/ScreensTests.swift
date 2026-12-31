@@ -41,6 +41,18 @@ final class ScreensTests: XCTestCase {
         snap("01-no-key")
     }
 
+    func testLightAndDark() {
+        let device = XCUIDevice.shared, before = device.appearance
+        defer { device.appearance = before }
+        let app = launch("--demo")
+        XCTAssert(app.buttons["convert"].waitForExistence(timeout: 5))
+        for (name, appearance) in [("06-light", XCUIDevice.Appearance.light), ("07-dark", .dark)] {
+            device.appearance = appearance
+            sleep(2)
+            snap(name)
+        }
+    }
+
     func testTryUndoRedoInTheApp() {
         let app = launch("--demo")
         let field = app.descendants(matching: .any)["try"].firstMatch
