@@ -1,5 +1,5 @@
 <div align="center">
-  <p><img src=".github/readme/icon.svg" alt="Badlo app icon: two white arrows passing each other on blue" width="112" height="112"></p>
+  <p><img src="design/icon/badlo.svg" alt="Badlo app icon: two white arrows passing each other on blue" width="112" height="112"></p>
   <h1>Badlo</h1>
   <p>Type Roman Urdu on Apple's own keyboard and send it in simple English.<br>For iPhone, with your own Claude API key.</p>
 </div>
@@ -13,7 +13,16 @@
 - **Sounds like a person**: short, everyday English that keeps your tone
 - **Comes back by itself**: English replaces the text and Apple's keyboard returns
 - **Undo and Redo**, without asking Claude again
-- **Nothing is saved**, and the app is under 1 MB · iOS 26 and up
+- **Light and dark**, following your iPhone
+- **Nothing is saved**, so the app doesn't grow as you use it
+
+## At a glance
+
+- **Size:** about 0.7 MB installed
+- **Needs:** iPhone with iOS 26 or later, and internet to convert
+- **Model:** Claude Sonnet 5.6, paid through your own API key
+- **Made with:** Swift and SwiftUI, no outside libraries
+- **No** ads, trackers or account
 
 ## How to use it
 
@@ -39,3 +48,17 @@ Needs Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 1. `cd ios && xcodegen generate`
 2. Open `Badlo.xcodeproj`, choose your team and run it on an iPhone.
+
+## Contributing
+
+Suggest a feature or send a pull request that fits the look of the app. See
+[CONTRIBUTING.md](CONTRIBUTING.md). Every pull request is checked by hand before
+it is merged.
+
+## License & Branding
+
+The code is under the [MIT License](LICENSE): use it, change it and share it, also
+commercially, as long as you keep the copyright and license notice as credit.
+
+The Badlo name, logo and app icon are not included. If you publish or sell your own
+version, give it your own branding. See [BRANDING.md](BRANDING.md).
