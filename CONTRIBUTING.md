@@ -24,7 +24,7 @@ The checks must pass. Every pull request is reviewed by hand before it is merged
 
 ## Please don't
 
-- Store or log messages, or send them anywhere except Claude.
+- Store or log messages, or send them anywhere except the AI the user chose.
 - Add ads, trackers, accounts or outside libraries.
 - Make the app bigger than 1 MB.
 - Change the name, logo or icon (see [BRANDING.md](BRANDING.md)).

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 echo "Looking for API keys"
-if git grep -nE 'sk-ant-[A-Za-z0-9_-]{10,}'; then
+if git grep -nE 'sk-(ant|proj|svcacct)-[A-Za-z0-9_-]{10,}'; then
   echo "Remove the API key above and revoke it." >&2
   exit 1
 fi

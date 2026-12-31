@@ -12,7 +12,7 @@ enum AppGroup {
     }
 
     #if DEBUG
-    /// UI tests: a stand-in for Claude, so tests cost nothing and never touch the real key.
+    /// UI tests: a stand-in for the AI, so tests cost nothing and never touch the real keys.
     static var isDemo: Bool {
         get { defaults?.bool(forKey: "demo") ?? false }
         set { defaults?.set(newValue, forKey: "demo") }

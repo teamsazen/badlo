@@ -152,25 +152,60 @@ struct ConversionTests {
 
     @Test func readsClaudeReplies() throws {
         let good = #"{"content":[{"type":"thinking","thinking":""},{"type":"text","text":" Hi there "}],"stop_reason":"end_turn"}"#
-        #expect(try ClaudeClient.parse(Data(good.utf8), status: 200) == "Hi there")
+        #expect(try ClaudeService().parse(Data(good.utf8), status: 200) == " Hi there ")
         let cut = #"{"content":[{"type":"text","text":"Hi"}],"stop_reason":"max_tokens"}"#
-        #expect(throws: ConversionError.incomplete) { try ClaudeClient.parse(Data(cut.utf8), status: 200) }
+        #expect(throws: ConversionError.incomplete) { try ClaudeService().parse(Data(cut.utf8), status: 200) }
         let refusal = #"{"content":[],"stop_reason":"refusal"}"#
-        #expect(throws: ConversionError.declined) { try ClaudeClient.parse(Data(refusal.utf8), status: 200) }
+        #expect(throws: ConversionError.declined) { try ClaudeService().parse(Data(refusal.utf8), status: 200) }
         let poor = #"{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}"#
-        #expect(throws: ConversionError.noCredits) { try ClaudeClient.parse(Data(poor.utf8), status: 400) }
-        #expect(throws: ConversionError.keyRejected) { try ClaudeClient.parse(Data("{}".utf8), status: 401) }
+        #expect(throws: ConversionError.noCredits) { try ClaudeService().parse(Data(poor.utf8), status: 400) }
+        #expect(throws: ConversionError.keyRejected) { try ClaudeService().parse(Data("{}".utf8), status: 401) }
     }
 
-    @Test func realServerRejectsABadKeyCleanly() async {
-        await #expect(throws: ConversionError.keyRejected) { try await ClaudeClient(key: "not-a-real-key").english(from: "salam") }
+    @Test func readsOpenAIReplies() throws {
+        func parse(_ json: String, _ status: Int = 200) throws -> String { try OpenAIService().parse(Data(json.utf8), status: status) }
+        let good = #"{"status":"completed","incomplete_details":null,"output":[{"type":"reasoning","summary":[]},{"type":"message","content":[{"type":"output_text","text":"Hi there"}]}]}"#
+        #expect(try parse(good) == "Hi there")
+        let cut = #"{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output":[]}"#
+        #expect(throws: ConversionError.incomplete) { try parse(cut) }
+        let refusal = #"{"status":"completed","output":[{"type":"message","content":[{"type":"refusal","refusal":"No"}]}]}"#
+        #expect(throws: ConversionError.declined) { try parse(refusal) }
+        let poor = #"{"error":{"message":"No credits","type":"insufficient_quota","code":"credit_balance_exhausted"}}"#
+        #expect(throws: ConversionError.noCredits) { try parse(poor, 429) }
+        let fast = #"{"error":{"message":"Slow down","type":"requests","code":"rate_limit_exceeded"}}"#
+        #expect(throws: ConversionError.busy) { try parse(fast, 429) }
+        #expect(throws: ConversionError.keyRejected) { try parse("{}", 401) }
     }
 
-    @Test func keySurvivesInKeychain() {
-        guard ClaudeKey.load() == nil else { return } // never touch a real key
-        #expect(ClaudeKey.save("test"))
-        #expect(ClaudeKey.load() == "test")
-        ClaudeKey.delete()
-        #expect(ClaudeKey.load() == nil)
+    @Test(arguments: AIModel.allCases) func requestGoesOnlyToTheKeysOwner(model: AIModel) throws {
+        let request = try model.provider.service.request(for: "salam", model: model, key: "secret")
+        #expect(request.url?.host() == (model.provider == .claude ? "api.anthropic.com" : "api.openai.com"))
+        let body = try #require(request.httpBody.map { String(decoding: $0, as: UTF8.self) })
+        #expect(body.contains(model.rawValue) && body.contains("salam") && !body.contains("secret"))
+    }
+
+    @Test func keysAreMatchedToTheirCompany() {
+        #expect(Provider.claude.accepts("sk-ant-api03-x") && !Provider.claude.accepts("sk-proj-x"))
+        #expect(Provider.openAI.accepts("sk-proj-x") && !Provider.openAI.accepts("sk-ant-api03-x"))
+        #expect(!Provider.openAI.accepts("hello"))
+    }
+
+    @Test(arguments: [AIModel.haiku, .luna]) func realServerRejectsABadKeyCleanly(model: AIModel) async {
+        await #expect(throws: ConversionError.keyRejected) { try await AIClient(model: model, key: "not-a-real-key").english(from: "salam") }
+    }
+
+    @Test func keysAndModelAreRemembered() throws {
+        AppGroup.isDemo = true
+        defer { AppGroup.isDemo = false }
+        try #require(AppGroup.isDemo, "Stop here rather than touch the real keys")
+        for provider in Provider.allCases {
+            APIKey.save("test \(provider)", for: provider)
+        }
+        #expect(APIKey.load(.claude) == "test claude")
+        #expect(APIKey.load(.openAI) == "test openAI")
+        AIModel.chosen = .luna
+        #expect(AIModel.chosen == .luna)
+        Provider.allCases.forEach(APIKey.delete)
+        #expect(APIKey.load(.claude) == nil && APIKey.load(.openAI) == nil)
     }
 }
